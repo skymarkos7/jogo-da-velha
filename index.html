@@ -1,181 +1,91 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
+  <meta charset="utf-8">
   <title>Jogo da Velha</title>
-  <link rel="stylesheet" type="text/css" href="style.css">
-  <link rel="shortcut icon" href="img-velha.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playwrite+MX:wght@100..400&family=Playwrite+US+Trad:wght@100..400&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Jogo da velha bordado: cada jogada é um ponto dado na hora, contra a própria Velha. Se empatar, deu velha, e o ponto é dela.">
+  <meta name="theme-color" content="#1c4a4d">
+  <meta property="og:title" content="Jogo da Velha">
+  <meta property="og:description" content="Borde contra a Velha. Se empatar, o ponto é dela.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:url" content="https://jogo.skymarkos7.com/velha">
+  <meta property="og:image" content="https://jogo.skymarkos7.com/velha/img/capa.jpg">
+  <link rel="icon" href="img/icone.svg" type="image/svg+xml">
+  <link rel="preload" href="fontes/PlaywriteBR.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fontes/Overlock-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="js/principal.js">
+  <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-  <a href="https://github.com/skymarkos7/jogo-da-velha">
-    <img class="pulse" src="https://badgen.net/badge/versão-otimizada/Visitar_github/green?icon=github&label" alt="git-code-game">
-  </a>
-  <div class="container">
-    <h1 class="txt-title">Jogo da Velha</h1>
-    <div id="board">
-      <div class="cell" onclick="makeMove(0)"></div>
-      <div class="cell" onclick="makeMove(1)"></div>
-      <div class="cell" onclick="makeMove(2)"></div>
-      <div class="cell" onclick="makeMove(3)"></div>
-      <div class="cell" onclick="makeMove(4)"></div>
-      <div class="cell" onclick="makeMove(5)"></div>
-      <div class="cell" onclick="makeMove(6)"></div>
-      <div class="cell" onclick="makeMove(7)"></div>
-      <div class="cell" onclick="makeMove(8)"></div>
-    </div>
-    <div class="btn-container">
-      <button onclick="resetBoard()">Reiniciar</button>
+  <canvas id="cena" aria-hidden="true"></canvas>
+  <div id="plano" aria-hidden="true"></div>
+  <div id="penumbra" aria-hidden="true"></div>
+
+  <main>
+    <h1>Jogo da Velha</h1>
+
+    <div id="lugar-velha" role="img" aria-label="Retrato da Velha em ponto-cruz: coque branco, brincos vermelhos, blusa de chita"></div>
+    <p id="fala" aria-live="polite">Pode começar. O pano é seu.</p>
+
+    <section id="lugar-pano" aria-label="O pano">
+      <div id="casas" role="group" aria-label="Casas do jogo. Setas para andar, Enter para bordar, números de 1 a 9 vão direto."></div>
+      <button type="button" class="etiqueta forte" id="outra" hidden>Bordar outro pano</button>
+      <button type="button" class="etiqueta" id="afastar" hidden>Ver a colcha toda</button>
+    </section>
+
+    <div class="botoes">
+      <button type="button" class="etiqueta" id="desfazer">Desfazer</button>
+      <button type="button" class="etiqueta forte" id="nova">Nova partida</button>
+      <button type="button" class="etiqueta" id="abrir-cesta" aria-expanded="false" aria-controls="cesta">Cesta</button>
     </div>
 
-    <script src="script.js"></script>
-  </div>
+    <section class="placar" aria-labelledby="t-placar">
+      <h2 id="t-placar" class="so-leitor">Placar</h2>
+      <ul id="fitas"></ul>
+    </section>
+
+    <aside id="cesta" aria-label="Cesta: jogos e ajustes">
+      <button type="button" class="etiqueta" id="fechar-cesta">Fechar a cesta</button>
+      <fieldset id="f-jogo">
+        <legend>Jogo</legend>
+        <label><input type="radio" name="jogo" value="classico" checked><span>Clássico</span></label>
+        <label><input type="radio" name="jogo" value="semfim"><span>Sem fim</span></label>
+        <label><input type="radio" name="jogo" value="colcha"><span>Colcha</span></label>
+        <p id="dica"></p>
+      </fieldset>
+      <fieldset id="f-contra">
+        <legend>Contra</legend>
+        <label><input type="radio" name="contra" value="velha" checked><span>a Velha</span></label>
+        <label><input type="radio" name="contra" value="dupla"><span>outra pessoa</span></label>
+      </fieldset>
+      <fieldset id="f-humor">
+        <legend>A Velha está</legend>
+        <label><input type="radio" name="humor" value="cochilando"><span>cochilando</span></label>
+        <label><input type="radio" name="humor" value="atenta" checked><span>atenta</span></label>
+        <label><input type="radio" name="humor" value="oculos"><span>de óculos</span></label>
+      </fieldset>
+      <fieldset id="f-nomes" hidden>
+        <legend>Quem borda</legend>
+        <label class="nome-de"><span>X</span><input type="text" id="nome-x" maxlength="14" autocomplete="off" placeholder="Nome"></label>
+        <label class="nome-de"><span>O</span><input type="text" id="nome-o" maxlength="14" autocomplete="off" placeholder="Nome"></label>
+      </fieldset>
+      <fieldset id="f-linha">
+        <legend id="t-linha">Sua linha</legend>
+        <div id="linhas"></div>
+      </fieldset>
+      <label class="som"><input type="checkbox" id="som" checked><span>Som</span></label>
+    </aside>
+  </main>
+  <p id="avisos" class="so-leitor" aria-live="polite"></p>
+
+  <noscript>
+    <div class="sem-script">
+      <img src="img/capa.jpg" width="1440" height="900" alt="Bastidor de madeira com um jogo da velha bordado em linha vermelha e azul, ao lado do retrato da Velha em ponto-cruz.">
+      <p>Aqui se borda contra a Velha: três em fila ganha, e empate é ponto dela. Para jogar, ligue o JavaScript do navegador.</p>
+    </div>
+  </noscript>
+  <script type="module" src="js/principal.js"></script>
 </body>
 </html>
-
-<script>
-    let currentPlayer = "X";
-let gameActive = true;
-let gameState = ["", "", "", "", "", "", "", "", ""];
-
-const winningConditions = [
-  [0, 1, 2],
-  [3, 4, 5],
-  [6, 7, 8],
-  [0, 3, 6],
-  [1, 4, 7],
-  [2, 5, 8],
-  [0, 4, 8],
-  [2, 4, 6]
-];
-
-function makeMove(cellIndex) {
-  if (gameState[cellIndex] !== "" || !gameActive) {
-    return;
-  }
-
-  gameState[cellIndex] = currentPlayer;
-  document.getElementsByClassName("cell")[cellIndex].innerText = currentPlayer;
-
-  if (checkForWin()) {
-    document.getElementById("board").style.pointerEvents = "none";
-    alert("O jogador " + currentPlayer + " venceu!");
-    gameActive = false;
-    return;
-  }
-
-  if (checkForDraw()) {
-    document.getElementById("board").style.pointerEvents = "none";
-    alert("Empate!");
-    gameActive = false;
-    return;
-  }
-
-  currentPlayer = currentPlayer === "X" ? "O" : "X";
-}
-
-function checkForWin() {
-  for (let i = 0; i < winningConditions.length; i++) {
-    const [a, b, c] = winningConditions[i];
-    if (
-      gameState[a] !== "" &&
-      gameState[a] === gameState[b] &&
-      gameState[a] === gameState[c]
-    ) {
-      return true;
-    }
-  }
-  return false;
-}
-
-function checkForDraw() {
-  return gameState.every(cell => cell !== "");
-}
-
-function resetBoard() {
-  currentPlayer = "X";
-  gameActive = true;
-  gameState = ["", "", "", "", "", "", "", "", ""];
-  document.getElementById("board").style.pointerEvents = "auto";
-  document.querySelectorAll(".cell").forEach(cell => (cell.innerText = ""));
-}
-
-</script>
-
-
-
-
-
-<style>
-body {
-  display: flex;
-  justify-content: center;
-}
-
-.btn-container {
-  display: flex;
-  justify-content: center;
-}
-
-.txt-title {
-  display: flex;
-  justify-content: center;
-
-  font-family: "Playwrite MX", cursive;
-  font-optical-sizing: auto;
-  font-weight: 400;
-  font-style: normal;
-}
-
-#board {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-gap: 10px;
-  width: 300px;
-  margin-bottom: 10px;
-}
-
-.cell {
-  width: 100px;
-  height: 100px;
-  border: 1px solid #ccc;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 40px;
-  cursor: pointer;
-  background-color: #f5f5f5;
-  color: #333;
-  transition: background-color 0.3s ease;
-  border-radius: 5px;
-}
-
-.cell:hover {
-  background-color: #e0e0e0;
-}
-
-.cell.X {
-  color: #ff0000;
-}
-
-.cell.O {
-  color: #0000ff;
-}
-
-button {
-  font-size: 20px;
-  padding: 10px 20px;
-  cursor: pointer;
-  background-color: #4caf50;
-  color: #fff;
-  border: none;
-  border-radius: 4px;
-  transition: background-color 0.3s ease;
-}
-
-button:hover {
-  background-color: #45a049;
-}
-
-</style>
