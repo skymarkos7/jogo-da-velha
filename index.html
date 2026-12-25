@@ -12,6 +12,10 @@
   <meta property="og:locale" content="pt_BR">
   <meta property="og:url" content="https://jogo.skymarkos7.com/velha">
   <meta property="og:image" content="https://jogo.skymarkos7.com/velha/img/capa.jpg">
+  <script>
+    // aberto como .../velha, sem barra no fim, os caminhos relativos continuam valendo
+    if (!/\/$|\.html?$/.test(location.pathname)) document.head.append(Object.assign(document.createElement('base'), { href: location.pathname + '/' }));
+  </script>
   <link rel="icon" href="img/icone.svg" type="image/svg+xml">
   <link rel="preload" href="fontes/PlaywriteBR.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fontes/Overlock-700.woff2" as="font" type="font/woff2" crossorigin>

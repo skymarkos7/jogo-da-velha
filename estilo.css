@@ -127,7 +127,7 @@ h1 {
 }
 #cesta.aberta { transform: none; visibility: visible; transition: transform .32s cubic-bezier(.2, .8, .3, 1); }
 #cesta fieldset { border: 0; padding: 0; min-width: 0; }
-#cesta legend { padding: 0; font-size: 16px; opacity: .85; margin-bottom: 2px; }
+#cesta legend { padding: 0; font-size: 16px; opacity: .92; margin-bottom: 2px; }
 #f-jogo, #f-linha { grid-column: 1 / -1; }
 #dica { font-size: 16px; line-height: 1.35; min-height: 2.7em; margin-top: 4px; }
 #fechar-cesta { grid-column: 1 / -1; justify-self: end; order: 9; }
@@ -154,7 +154,7 @@ h1 {
   background:
     linear-gradient(90deg, rgba(0, 0, 0, .34), rgba(255, 255, 255, .3) 34%, rgba(0, 0, 0, .06) 62%, rgba(0, 0, 0, .42)),
     linear-gradient(#e2b374, #b17a3c) 0 0 / 100% 7px no-repeat, linear-gradient(#e2b374, #9c6730) 0 100% / 100% 7px no-repeat,
-    repeating-linear-gradient(2deg, var(--cor) 0 2px, color-mix(in srgb, var(--cor), #000 28%) 2px 3px);
+    repeating-linear-gradient(2deg, transparent 0 2px, rgba(0, 0, 0, .3) 2px 3px), var(--cor);
   box-shadow: 3px 5px 6px rgba(0, 0, 0, .4);
 }
 .retros::after { content: ""; position: absolute; left: 7px; right: 7px; bottom: 0; height: 3px; background: repeating-linear-gradient(90deg, var(--mostarda) 0 8px, transparent 8px 12px); opacity: 0; }
@@ -212,7 +212,20 @@ h1 {
   #linhas { grid-template-columns: repeat(3, 58px); gap: 2px 3px; }
   #cesta .retros { width: 58px; height: 76px; }
   .em-3d .retros i { background: none; box-shadow: none; }
-  #penumbra { background: linear-gradient(270deg, rgba(5, 24, 26, .42), rgba(5, 24, 26, .34) 14%, transparent 21%), radial-gradient(26vw 14dvh at 12vw 0, var(--p), transparent), radial-gradient(20vw 15dvh at 11vw 50dvh, var(--p), transparent), radial-gradient(26vw 26dvh at 10vw 100dvh, rgba(5, 24, 26, .75), transparent); }
+  #penumbra { background: linear-gradient(270deg, rgba(5, 24, 26, .32), rgba(5, 24, 26, .26) 14%, transparent 21%), radial-gradient(26vw 14dvh at 12vw 0, var(--p), transparent), radial-gradient(20vw 15dvh at 11vw 50dvh, var(--p), transparent), radial-gradient(26vw 26dvh at 10vw 100dvh, rgba(5, 24, 26, .75), transparent); }
+}
+
+/* monitor grande: o texto cresce junto com o bastidor */
+@media (min-aspect-ratio: 1/1) and (min-width: 1700px) and (min-height: 900px) {
+  :root { --lado: clamp(210px, 12.6vw, 270px); }
+  #cesta label > span { font-size: 23px; }
+  #cesta legend, #dica, #fim-da-cesta a { font-size: 19px; }
+  #cesta label { min-height: 42px; }
+  #linhas { grid-template-columns: repeat(3, 70px); }
+  #cesta .retros { width: 70px; height: 92px; }
+  .etiqueta { font-size: 20px; min-height: 54px; }
+  .fita { height: 38px; grid-template-columns: 104px minmax(0, 1fr); font-size: 21px; }
+  .metro strong { font-size: 24px; } .metro small { font-size: 17px; }
 }
 
 .sem-script { position: fixed; inset: 0; z-index: 9; background: var(--mesa); }

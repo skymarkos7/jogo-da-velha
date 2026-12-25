@@ -88,12 +88,31 @@ export function caneca() {
   borda.position.y = 2.15;
   const curva = new CatmullRomCurve3([[1.24, 1.78, 0], [1.75, 1.86, 0], [2.08, 1.5, 0], [2.02, 0.95, 0], [1.68, 0.56, 0], [1.24, 0.5, 0]].map((p) => new Vector3(...p)));
   const alca = new Mesh(new TubeGeometry(curva, 36, 0.125, 10), esmalte);
-  const cafe = new Mesh(new CircleGeometry(1.225, 48), material({ color: '#2b140a', roughness: 0.08, envMapIntensity: 1.6 }, { chave: 'cafe' }));
+  const cafe = new Mesh(new CircleGeometry(1.225, 48), material({ color: '#ffffff', roughness: 0.12, envMapIntensity: 1.6 }, {
+    chave: 'cafe',
+    vertex: [
+      ['#include <common>', '#include <common>\nvarying vec2 vCafe; varying vec3 vEx; varying vec3 vEy;'],
+      ['#include <begin_vertex>', '#include <begin_vertex>\nvCafe = position.xy; vEx = normalMatrix * vec3(1., 0., 0.); vEy = normalMatrix * vec3(0., 1., 0.);'],
+    ],
+    fragment: [
+      ['#include <common>', `#include <common>\nvarying vec2 vCafe; varying vec3 vEx; varying vec3 vEy;\n${GLSL_RUIDO}`],
+      ['#include <normal_fragment_maps>', /* glsl */`
+        {
+          // espuma na beira; a superfície treme um nada, e é isso que faz o café brilhar
+          float r = length(vCafe) / 1.225;
+          float espuma = smoothstep(.80, .97, r + (nuvem(vCafe * 2.4 + 4.) - .45) * .24);
+          diffuseColor.rgb = mix(vec3(.028, .010, .004), vec3(.36, .19, .08), espuma * .85);
+          vec2 n = vCafe * .16 + (vec2(nuvem(vCafe * 1.3), nuvem(vCafe * 1.3 + 9.)) - .46) * .24;
+          normal = normalize(normal - normalize(vEx) * n.x - normalize(vEy) * n.y);
+        }`],
+    ],
+  }));
   cafe.rotation.x = -Math.PI / 2;
   cafe.position.y = 1.72;
   sombreia(corpo, borda, alca);
   cafe.receiveShadow = true;
-  const vapor = new Mesh(new PlaneGeometry(2.3, 4.6), new ShaderMaterial({
+  // o vapor nasce no meio do café e sobe para o alto da tela
+  const vapor = new Mesh(new PlaneGeometry(2.3, 4).translate(0, 2, 0), new ShaderMaterial({
     transparent: true,
     depthWrite: false,
     blending: NormalBlending,
@@ -110,7 +129,7 @@ export function caneca() {
         gl_FragColor = vec4(1., .955, .88, a * .62 * uForca);
       }`,
   }));
-  vapor.position.set(0, 3.7, 0);
+  vapor.position.set(0, 1.85, 0);
   vapor.renderOrder = 5;
   g.add(corpo, borda, alca, cafe, vapor);
   g.userData.vapor = vapor;

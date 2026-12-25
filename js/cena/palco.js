@@ -96,7 +96,8 @@ export class Palco {
       sala.add(m);
     };
     caixa(20, 12, 20, 0, 4, 0, '#7f8d92', 0.62, BackSide);
-    caixa(20, 0.1, 20, 0, -1.9, 0, '#4d6a68', 0.5);
+    caixa(20, 0.1, 20, 0, -1.9, 0, '#8a7a5c', 0.5);
+    caixa(4, 0.1, 2.6, 1.4, 9.6, -6.4, '#ffe9c8', 3.2);
     caixa(0.1, 5, 8, -9.6, 5, -3, '#ffdca4', 9);
     caixa(7, 3.5, 0.1, -3, 6, -9.6, '#ffe6c0', 5);
     caixa(5, 0.1, 5, 4, 9.6, 3, '#dfe9ee', 1.6);
@@ -183,10 +184,10 @@ export class Palco {
 
     // o café, no que sobra embaixo da cesta
     const fim = this.lugares.fim.getBoundingClientRect();
-    this.caneca.visible = larga && h - fim.bottom > 96;
-    const k = 0.7;
-    const q = this.#naMesa(fim.left + 98, Math.max(h - 92, fim.bottom + 142));
-    por(this.caneca, q.x, 0, q.z, 2.5, k);
+    const u = this.#pixels(this.#naMesa(w - 100, h - 100));
+    this.caneca.visible = larga && h - fim.bottom > u * 1.15;
+    const q = this.#naMesa(w - 20 - u * 0.93, Math.max(h - u * 1.1, fim.bottom + u * 1.7));
+    por(this.caneca, q.x, 0, q.z, 2.5, 0.7);
   }
 
   // -------------------------------------------------------------- enquadramento
