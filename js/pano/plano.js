@@ -53,8 +53,8 @@ export class Plano {
     const defs = el('defs', {}, this.svg);
     defs.innerHTML = `
       <pattern id="p-trama" width=".15" height=".15" patternUnits="userSpaceOnUse">
-        <rect width=".15" height=".15" fill="#e4dac5"/>
-        <path d="M.0375 0v.075M.1125 .075v.075" stroke="#f2ead9" stroke-width=".056"/><path d="M0 .1125h.075M.075 .0375h.075" stroke="#d6cab1" stroke-width=".056"/>
+        <rect width=".15" height=".15" fill="#e6d3ab"/>
+        <path d="M.0375 0v.075M.1125 .075v.075" stroke="#f1e2c0" stroke-width=".056"/><path d="M0 .1125h.075M.075 .0375h.075" stroke="#d7c293" stroke-width=".056"/>
       </pattern>
       <pattern id="p-tabuas" width="1600" height="150" patternUnits="userSpaceOnUse" patternTransform="rotate(-9)">
         <rect width="1600" height="150" fill="#1f5053"/><rect y="0" width="1600" height="3" fill="#0b2224"/><rect y="3" width="1600" height="2" fill="#3b7172" opacity=".6"/>
@@ -63,6 +63,9 @@ export class Plano {
       </pattern>
       <pattern id="p-janela" width="330" height="250" patternUnits="userSpaceOnUse" patternTransform="translate(60 20) skewX(-24) rotate(6)">
         <g fill="#ffd48a"><rect x="24" y="16" width="126" height="94" rx="46"/><rect x="180" y="16" width="126" height="94" rx="46"/><rect x="24" y="140" width="126" height="94" rx="46"/><rect x="180" y="140" width="126" height="94" rx="46"/></g>
+      </pattern>
+      <pattern id="p-sol" width="330" height="250" patternUnits="userSpaceOnUse" patternTransform="translate(-1.1 .5) skewX(-24) rotate(6) scale(.0135)">
+        <g fill="#fff4cf"><rect x="24" y="16" width="126" height="94" rx="46"/><rect x="180" y="16" width="126" height="94" rx="46"/><rect x="24" y="140" width="126" height="94" rx="46"/><rect x="180" y="140" width="126" height="94" rx="46"/></g>
       </pattern>
       <filter id="f-janela" x="0" y="0" width="1" height="1"><feGaussianBlur stdDeviation="9"/></filter>
       <filter id="f-sombra" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation=".16"/></filter>
@@ -85,17 +88,18 @@ export class Plano {
 
   #bastidor() {
     const m = this.mundo;
-    el('rect', { x: -4.75, y: -4.75, width: 9.8, height: 9.8, rx: 0.6, fill: '#000', opacity: 0.34, filter: 'url(#f-sombra)', transform: 'rotate(7) translate(.16 .2)' }, m);
+    el('rect', { x: -4.5, y: -4.5, width: 9.3, height: 9.3, rx: 0.6, fill: '#000', opacity: 0.34, filter: 'url(#f-sombra)', transform: 'rotate(7) translate(.16 .2)' }, m);
     const sobra = el('g', { transform: 'rotate(7)' }, m);
-    el('rect', { x: -4.98, y: -4.98, width: 9.96, height: 9.96, rx: 0.7, fill: 'none', stroke: '#f3ecdc', 'stroke-width': 0.27, 'stroke-linecap': 'round', 'stroke-dasharray': '0 .3' }, sobra);
-    el('rect', { x: -4.85, y: -4.85, width: 9.7, height: 9.7, rx: 0.62, fill: 'url(#p-trama)' }, sobra);
+    el('rect', { x: -4.68, y: -4.68, width: 9.36, height: 9.36, rx: 1.1, fill: 'none', stroke: '#f3ecdc', 'stroke-width': 0.27, 'stroke-linecap': 'round', 'stroke-dasharray': '0 .3' }, sobra);
+    el('rect', { x: -4.55, y: -4.55, width: 9.1, height: 9.1, rx: 1, fill: 'url(#p-trama)' }, sobra);
     for (let i = 0; i < 26; i++) {
       const a = (i / 26) * Math.PI * 2 + Math.sin(i * 3) * 0.08;
-      el('path', { d: `M${Math.cos(a) * 4.1} ${Math.sin(a) * 4.1}L${Math.cos(a + 0.05) * 5} ${Math.sin(a + 0.05) * 5}`, stroke: i % 2 ? '#fff8e6' : '#5a4622', 'stroke-width': 0.3, opacity: i % 2 ? 0.3 : 0.14, 'stroke-linecap': 'round', filter: 'url(#f-sombrinha)' }, sobra);
+      el('path', { d: `M${Math.cos(a) * 4.1} ${Math.sin(a) * 4.1}L${Math.cos(a + 0.05) * 4.62} ${Math.sin(a + 0.05) * 4.62}`, stroke: i % 2 ? '#fff8e6' : '#5a4622', 'stroke-width': 0.3, opacity: i % 2 ? 0.3 : 0.14, 'stroke-linecap': 'round', filter: 'url(#f-sombrinha)' }, sobra);
     }
     el('circle', { r: RAIO + 0.3, cx: 0.17, cy: 0.22, fill: '#000', opacity: 0.38, filter: 'url(#f-sombra)' }, m);
     this.pano = el('g', { class: 'pano' }, m);
     el('circle', { r: RAIO + 0.05, fill: 'url(#p-trama)' }, this.pano);
+    el('circle', { r: RAIO + 0.05, fill: 'url(#p-sol)', opacity: 0.42, filter: 'url(#f-sombra)' }, this.pano);
     const g = PASSO / 2; const l = PASSO * 1.47;
     for (const s of [-g, g]) {
       this.#fio(this.pano, `M${s} ${-l}V${l}`, '#6a6355', 0.085, 0.33);
@@ -103,9 +107,8 @@ export class Plano {
     }
     this.vinheta = el('circle', { r: RAIO + 0.05, fill: 'url(#g-pano)', 'pointer-events': 'none' });
     const aro = el('g', {}, m);
-    el('path', { d: 'M2.94-3.1 3.5-3.7', stroke: '#8a6422', 'stroke-width': 0.42 }, aro);
-    el('path', { d: 'M2.9-3.76 3.62-3.06', stroke: '#e0b458', 'stroke-width': 0.13, 'stroke-linecap': 'round' }, aro);
-    el('path', { d: 'M3.56-3.1 3.74-2.92', stroke: '#c8963f', 'stroke-width': 0.3 }, aro);
+    const tarraxa = el('g', { transform: 'rotate(47) translate(0 -4.2)' }, aro);
+    tarraxa.innerHTML = '<rect x="-.2" y="-.27" width=".13" height=".46" rx=".03" fill="#b98a35"/><rect x=".07" y="-.27" width=".13" height=".46" rx=".03" fill="#a87a2a"/><rect x="-.36" y="-.2" width=".7" height=".08" rx=".04" fill="#e8c06a"/><rect x=".3" y="-.28" width=".2" height=".24" rx=".05" fill="#c8963f"/>';
     el('circle', { r: RAIO + 0.155, fill: 'none', stroke: 'url(#g-aro)', 'stroke-width': 0.33 }, aro);
     el('circle', { r: RAIO + 0.32, fill: 'none', stroke: '#5e3813', 'stroke-width': 0.022 }, aro);
     el('circle', { r: RAIO - 0.008, fill: 'none', stroke: '#5e3813', 'stroke-width': 0.03 }, aro);
@@ -367,29 +370,37 @@ export class Plano {
 
   retratar(grafico) {
     const c = this.tela.getContext('2d');
-    const l = this.tela.width / LADO;
+    const lado = this.tela.width / LADO;
     grafico.forEach((cor, i) => {
       if (this.agora && this.agora[i] === cor) return;
-      const x = (i % LADO) * l; const y = Math.floor(i / LADO) * l;
-      c.fillStyle = '#cf952f';
-      c.fillRect(x, y, l + 0.5, l + 0.5);
-      if (cor === VAZIO) { c.fillStyle = 'rgba(90,55,5,.35)'; c.fillRect(x, y, Math.max(1, l * 0.18), Math.max(1, l * 0.18)); return; }
-      c.fillStyle = mistura(CORES[cor], '#000000', 0.32);
-      c.fillRect(x, y, l + 0.5, l + 0.5);
-      c.lineWidth = l * 0.42;
-      c.lineCap = 'round';
-      const m = l * 0.2;
-      c.strokeStyle = mistura(CORES[cor], '#000000', 0.14);
-      c.beginPath(); c.moveTo(x + m, y + l - m); c.lineTo(x + l - m, y + m); c.stroke();
-      c.strokeStyle = CORES[cor];
-      c.beginPath(); c.moveTo(x + m, y + m); c.lineTo(x + l - m, y + l - m); c.stroke();
+      // quadradinhos em pixels inteiros: um ponto nunca deixa resto no vizinho
+      const x = Math.round((i % LADO) * lado); const y = Math.round(Math.floor(i / LADO) * lado);
+      const l = Math.round(((i % LADO) + 1) * lado) - x; const a = Math.round((Math.floor(i / LADO) + 1) * lado) - y;
+      c.save();
+      c.beginPath(); c.rect(x, y, l, a); c.clip();
+      this.#cruz(c, cor, x, y, l);
+      c.restore();
     });
     this.agora = grafico.slice();
   }
 
+  #cruz(c, cor, x, y, l) {
+    c.fillStyle = '#cf952f';
+    c.fillRect(x, y, l + 1, l + 1);
+    if (cor === VAZIO) { c.fillStyle = 'rgba(90,55,5,.35)'; c.fillRect(x, y, Math.max(1, l * 0.18), Math.max(1, l * 0.18)); return; }
+    c.fillStyle = mistura(CORES[cor], '#000000', 0.32);
+    c.fillRect(x, y, l + 1, l + 1);
+    c.lineWidth = l * 0.42;
+    c.lineCap = 'round';
+    const m = l * 0.2;
+    c.strokeStyle = mistura(CORES[cor], '#000000', 0.14);
+    c.beginPath(); c.moveTo(x + m, y + l - m); c.lineTo(x + l - m, y + m); c.stroke();
+    c.strokeStyle = CORES[cor];
+    c.beginPath(); c.moveTo(x + m, y + m); c.lineTo(x + l - m, y + l - m); c.stroke();
+  }
+
   sacudir() { if (!this.calmo) this.moldura.animate([{ rotate: '0deg' }, { rotate: '3deg' }, { rotate: '-3deg' }, { rotate: '2deg' }, { rotate: '-2deg' }, { rotate: '0deg' }], { duration: 900 }); }
 
-  retrosEm() { return null; }
   vez() {}
   ponteiro() {}
   pensar(casa, marca) { this.riscar(casa, marca); }

@@ -106,8 +106,8 @@ export function caneca() {
         vec2 p = vUv;
         float x = (p.x - .5) * 2. + (nuvem(vec2(p.y * 2.2 - uT * .22, 3.)) - .45) * 1.5 * p.y;
         float fio = nuvem(vec2(x * 2.6, p.y * 2.4 - uT * .42));
-        float a = smoothstep(.38, .78, fio) * exp(-x * x * 3.4) * smoothstep(0., .16, p.y) * pow(1. - p.y, 1.4);
-        gl_FragColor = vec4(1., .955, .88, a * .42 * uForca);
+        float a = smoothstep(.3, .7, fio) * exp(-x * x * 3.4) * smoothstep(0., .16, p.y) * pow(1. - p.y, 1.4);
+        gl_FragColor = vec4(1., .955, .88, a * .62 * uForca);
       }`,
   }));
   vapor.position.set(0, 3.7, 0);
@@ -125,6 +125,14 @@ export function tesourinha() {
     s.quadraticCurveTo(0.17, 0.6, 0.02, 2.15); s.lineTo(-0.02, 2.15);
     s.quadraticCurveTo(-0.12, 0.8, -0.13, -0.35);
     const m = new Mesh(new ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: true, bevelSize: 0.018, bevelThickness: 0.018, bevelSegments: 2, curveSegments: 10 }), aco());
+    // lâmina côncava: a face reflete em degradê, não chapada
+    const p = m.geometry.attributes.position; const n = m.geometry.attributes.normal; const v = new Vector3();
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(n, i);
+      if (Math.abs(v.z) < 0.9) continue;
+      v.x += p.getX(i) * 3.4 * lado; v.y += (p.getY(i) - 0.7) * 0.22;
+      n.setXYZ(i, ...v.normalize());
+    }
     const h = new Group();
     const dourado = latao();
     const curva = new CatmullRomCurve3([[0, -0.3, 0.03], [0.05 * lado, -0.75, 0.03], [0.3 * lado, -1.15, 0.03], [0.36 * lado, -1.32, 0.03]].map((p) => new Vector3(...p)));

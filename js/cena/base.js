@@ -90,8 +90,8 @@ vec3 deforma(vec3 p) {
     float torce = sin(t * 1.7 + 1.) * .5 + sin(t * .8 - s * .35) * .55;
     float prega = cos(s * 6.1 + torce) + .35 * cos(s * 10.3 - torce * 1.6 + 1.);
     float aoLado = .35 + .65 * smoothstep(0., .55, abs(t));
-    h += uFranze * perto * dentro * (prega * .115 * aoLado - .05);
-    p.xz -= eixo * s * .11 * uFranze * perto;
+    h += uFranze * perto * dentro * (prega * .165 * aoLado - .06);
+    p.xz -= eixo * s * .125 * uFranze * perto;
     p.xz -= vec2(-eixo.y, eixo.x) * t * .03 * uFranze * perto;
   }
   p.y += h * solto;
@@ -105,11 +105,13 @@ vec3 deforma(vec3 p) {
 export const janela = {
   uSol: { value: new Vector3(-0.62, 0.62, -0.42).normalize() },
   uCobogo: { value: new Vector4(0, 0, 0, 0.36) }, // deslocamento x, z; giro; quanto a sombra come
+  uVelha: { value: new Vector3(0, 99, 1) },        // onde está o retrato: ali sempre bate sol
 };
 
 const GLSL_COBOGO = /* glsl */`
 uniform vec3 uSol;
 uniform vec4 uCobogo;
+uniform vec3 uVelha;
 float furoDoCobogo(vec2 p) {
   // bloco com quatro pétalas em volta de um miolo
   vec2 c = fract(p) - .5;
@@ -126,6 +128,7 @@ float luzDaJanela(vec3 p) {
   q = vec2(q.x * .118, q.y * .15 + q.x * .02);
   float d = furoDoCobogo(q);
   float claro = 1. - smoothstep(-.035, .06, d);
+  claro = max(claro, 1. - smoothstep(uVelha.z * 1.05, uVelha.z * 1.9, distance(p.xz, uVelha.xy)));
   // sobre o bordado a sombra é mais leve, para a linha nunca sumir
   float forca = mix(uCobogo.w, .86, smoothstep(3.6, 7.5, length(p.xz)));
   return mix(1. - forca, 1., claro);

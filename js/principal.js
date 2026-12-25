@@ -136,12 +136,15 @@ const bolacha = (m, cor) => `<svg viewBox="0 0 26 26" aria-hidden="true"><circle
 
 function mostrarPlacar(quem = null) {
   const lista = fitas(estado.placar, estado.contra, { X: estado.nomes.X || 'X', O: estado.nomes.O || 'O' });
-  const cabe = Math.max(3, Math.floor(($('fitas').clientWidth - 150) / 24));
+  const deVelha = estado.contra === 'velha' ? lista.find((f) => f.empates)?.empates : 0;
+  // todas as fitas na mesma escala, para o tamanho valer como comparação
+  const cm = Math.min(24, ($('fitas').clientWidth - 132 - (deVelha ? 82 : 0)) / Math.max(5, ...lista.map((f) => f.pontos)));
+  const salto = [1, 5, 10, 50, 100, 500, 1000].find((s) => s * cm >= 17) ?? 5000;
   $('fitas').replaceChildren(...lista.map((f) => {
     const li = document.createElement('li');
     li.className = `fita${quem === f.id ? ' ganhou' : ''}`;
-    const de = Math.max(0, f.pontos - Math.min(cabe, f.empates ? cabe - 4 : cabe));
-    li.innerHTML = `<span class="nome">${bolacha(f.marca, estado.cores[f.marca])}<b></b></span><span class="metro"><ol aria-hidden="true">${Array.from({ length: f.pontos - de }, (_, i) => `<li>${de + i + 1}</li>`).join('')}</ol><i aria-hidden="true"></i><strong>${f.pontos}</strong>${f.empates && f.id === 'V' && estado.contra === 'velha' ? `<small>${f.empates} de velha</small>` : ''}</span>`;
+    const numeros = Array.from({ length: Math.floor(f.pontos / salto) }, (_, i) => `<b style="left:${(i + 1) * salto * cm}px">${(i + 1) * salto}</b>`).join('');
+    li.innerHTML = `<span class="nome">${bolacha(f.marca, estado.cores[f.marca])}<b></b></span><span class="metro"><span class="tira" aria-hidden="true" style="--n:${f.pontos};--cm:${cm}px;--traco:${(cm >= 5 ? 1 : salto / 5) * cm}px">${numeros}</span><i aria-hidden="true"></i><strong>${f.pontos}</strong>${f.empates && deVelha ? `<small>${f.empates} de velha</small>` : ''}</span>`;
     li.querySelector('b').textContent = f.nome;
     return li;
   }));
@@ -230,7 +233,8 @@ async function bordarLance(antes, n, marca, dela) {
   const tarefas = [palco.bordar(n, marca, { dela })];
   if (p.soltou != null) { som.desfazer(); tarefas.push(palco.desbordar(p.soltou, { rapido: true })); }
   await Promise.all(tarefas);
-  if (p.tomou && p === estado.partida) { som.bordar(p.tomou.por === 'V' ? 'X' : p.tomou.por, dela); await palco.tomar(p.tomou.retalho, p.tomou.por, { dela }); }
+  // mesmo que a próxima jogada já tenha começado, o retalho ganho precisa do bordado graúdo
+  if (p.tomou && estado.partida.retalhos?.[p.tomou.retalho] === p.tomou.por) { som.bordar(p.tomou.por === 'V' ? 'X' : p.tomou.por, dela); await palco.tomar(p.tomou.retalho, p.tomou.por, { dela }); }
 }
 
 let falouDaSua = false;
@@ -412,7 +416,10 @@ function trocarPalco(novo) {
   antigo?.fechar();
 }
 
-const lugares = { pano: $('lugar-pano'), velha: $('lugar-velha') };
+const lugares = {
+  pano: $('lugar-pano'), velha: $('lugar-velha'), fim: $('fim-da-cesta'),
+  linhas: () => [...$('linhas').querySelectorAll('i')].map((i) => i.getBoundingClientRect()),
+};
 
 async function abrir3D() {
   if (pedido.has('plano')) return;
@@ -460,8 +467,6 @@ $('casas').addEventListener('focusin', (e) => { if (e.target.matches(':focus-vis
 $('casas').addEventListener('focusout', () => palco.riscar(null));
 addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') palco.ponteiro(e.clientX, e.clientY); }, { passive: true });
 document.documentElement.addEventListener('pointerleave', () => palco.ponteiro(null));
-$('cena').addEventListener('click', (e) => { const cor = palco.retrosEm(e.clientX, e.clientY); if (cor) escolherLinha(cor); });
-document.querySelector('main').addEventListener('click', (e) => { if (e.target.tagName === 'MAIN') { const cor = palco.retrosEm(e.clientX, e.clientY); if (cor) escolherLinha(cor); } });
 
 function mover(n, focar = true) {
   const bs = $('casas').children;
@@ -525,8 +530,10 @@ function mostrarLinhas() {
 }
 
 function mostrarAjustes() {
-  for (const nome of ['jogo', 'contra', 'humor']) document.querySelectorAll(`input[name="${nome}"]`).forEach((i) => { i.checked = i.value === estado[nome]; });
-  $('f-humor').hidden = estado.contra !== 'velha';
+  const contra = estado.contra === 'dupla' ? 'dupla' : estado.humor;
+  document.querySelectorAll('input[name="jogo"]').forEach((i) => { i.checked = i.value === estado.jogo; });
+  document.querySelectorAll('input[name="contra"]').forEach((i) => { i.checked = i.value === contra; });
+  document.body.classList.toggle('dupla', estado.contra === 'dupla');
   $('f-nomes').hidden = estado.contra !== 'dupla';
   $('t-linha').textContent = estado.contra === 'velha' ? 'Sua linha' : 'Linha do X';
   $('dica').textContent = J().dica;
@@ -536,21 +543,25 @@ function mostrarAjustes() {
   mostrarLinhas();
 }
 
-$('linhas').innerHTML = LINHAS.map((l) => `<label class="retros" style="--cor:${l.cor}" title="Linha ${l.nome}"><input type="radio" name="linha" value="${l.cor}" aria-label="Linha ${l.nome}"><span></span></label>`).join('');
+$('linhas').innerHTML = LINHAS.map((l) => `<label class="retros" style="--cor:${l.cor}" title="Linha ${l.nome}"><input type="radio" name="linha" value="${l.cor}" aria-label="Linha ${l.nome}"><i></i></label>`).join('');
 $('cesta').addEventListener('change', async ({ target: t }) => {
   if (t.name === 'linha') { escolherLinha(t.value); return; }
   if (t.id === 'som') { estado.som = t.checked; som.ligar(t.checked); salvar(); return; }
   if (t.id === 'nome-x' || t.id === 'nome-o') { estado.nomes[t.id === 'nome-x' ? 'X' : 'O'] = t.value.trim().slice(0, 14); salvar(); mostrarPlacar(); rotular(); return; }
-  if (!['jogo', 'contra', 'humor'].includes(t.name)) return;
+  if (t.name !== 'jogo' && t.name !== 'contra') return;
   som.dedal();
-  estado[t.name] = t.value;
+  const era = estado.contra;
+  if (t.name === 'jogo') estado.jogo = t.value;
+  else if (t.value === 'dupla') estado.contra = 'dupla';
+  else { estado.contra = 'velha'; estado.humor = t.value; atriz.comHumor(estado.humor); }
   estado.seguidas = { quem: '', n: 0 };
   salvar();
   mostrarAjustes();
-  if (t.name === 'humor') {
-    atriz.comHumor(estado.humor);
+  palco.redimensionar();
+  porCasas();
+  if (t.name === 'contra' && era === estado.contra) { // ela muda de humor no meio da partida, sem recomeçar
     falar({ cochilando: 'ficouCochilando', atenta: 'ficouAtenta', oculos: 'ficouOculos' }[estado.humor]);
-    return; // o humor muda no meio da partida, sem recomeçar
+    return;
   }
   estado.comeca = 'X';
   mostrarPlacar();
@@ -583,3 +594,4 @@ if (estado.humor === 'cochilando' && estado.contra === 'velha') falar('ficouCoch
 // para quem abre o console: jogoDaVelha.jogar(4)
 window.jogoDaVelha = { estado, jogar: jogada, get palco() { return palco; } };
 abrir3D();
+document.fonts?.ready.then(() => { palco.redimensionar(); porCasas(); mostrarPlacar(); });

@@ -4,7 +4,7 @@
 
 import {
   BackSide, Color, DirectionalLight, FrontSide, Group, Mesh, MeshBasicMaterial, NeutralToneMapping, PCFShadowMap, PMREMGenerator, PerspectiveCamera,
-  BoxGeometry, Raycaster, Scene, Vector2, Vector3, WebGLRenderer,
+  BoxGeometry, Scene, Vector2, Vector3, WebGLRenderer,
 } from '../../vendor/three.js';
 import {
   ALTURA, GRAUDO, MIUDO, PASSO, CASINHA, RAIO, RETALHO, centroDaCasa, centroDaCasinha, centroDoRetalho, freia, janela, limita, pano, suave, vaiEVolta,
@@ -80,7 +80,6 @@ export class Palco {
     // peças com brilho próprio (metal, esmalte, café) precisam do reflexo no próprio material
     this.cena.traverse(({ material: m }) => { if (m?.envMapIntensity > 1) m.envMap = this.reflexo; });
 
-    this.raio = new Raycaster();
     this.quadro = this.quadro.bind(this);
     this.montar('classico');
     this.redimensionar();
@@ -134,43 +133,60 @@ export class Palco {
     this.caneca = caneca();
     this.tesoura = tesourinha();
     this.dedal = dedal();
-    this.botoes = [botao('#e9e2d2', 0.42), botao('#c23a4a', 0.3), botao('#d99a2b', 0.35)];
+    this.botoes = [botao('#efe8d8', 0.36), botao('#c23a4a', 0.27), botao('#d99a2b', 0.31)];
     this.cena.add(this.usando.X, this.usando.O, ...this.monte, this.caneca, this.tesoura, this.dedal, ...this.botoes);
   }
 
+  /** Altura do tampo: a colcha é fina, então a mesa sobe para perto dela. */
+  get #chao() { return this.tabuleiro === 'classico' ? -ALTURA : -0.13; }
+
   #arrumar() {
     const { w, h } = this;
-    const larga = w >= 1100 && h >= 600 && w > h * 1.2;
-    const chao = -ALTURA;
-    const por = (o, x, y, giro = 0, alto = 0) => { const p = this.#naMesa(x, y); o.position.set(p.x, chao + alto, p.z); o.rotation.y = giro; };
+    const larga = w >= 1200 && h >= 600 && w > h; // a mesma conta do estilo.css: cesta aberta ao lado
     const classico = this.tabuleiro === 'classico';
-    this.usando.X.visible = this.usando.O.visible = classico;
-    this.usando.X.position.set(3.72, chao + 0.16, 4.12);
-    this.usando.O.position.set(-3.62, chao + 0.16, 4.3);
-    [this.caneca, this.tesoura, this.dedal, ...this.botoes, ...this.monte].forEach((o) => { o.visible = larga; });
-    if (!larga) return;
-    por(this.caneca, w - 78, h - 58, 2.5);
-    por(this.tesoura, w - 330, h - 82, 1.16);
-    // retroses que sobram, encostados uns nos outros
-    const livres = this.monte.filter((m) => m.userData.cor !== this.cores.X && m.userData.cor !== this.cores.O);
-    this.monte.forEach((m) => { m.visible = livres.includes(m); });
-    const base = this.#naMesa(w - 236, h - 318);
-    livres.forEach((m, i) => {
-      const fila = i < 3 ? 0 : 1;
-      m.position.set(base.x + (fila ? 0.18 : 0), chao + (fila ? 0.76 : 0), base.z + (fila ? 0.46 : i * 0.93));
-      m.rotation.y = 0.1 + i * 0.05;
-    });
-    por(this.dedal, w - 96, h - 300);
-    por(this.botoes[0], w - 128, h - 228, 0.4);
-    por(this.botoes[1], w - 76, h - 246, 1);
-    por(this.botoes[2], 418, h - 54, 0.2);
-  }
+    const chao = this.#chao;
+    const por = (o, x, alto, z, giro, escala = 1) => { o.position.set(x, chao + alto, z); o.rotation.y = giro; o.scale.setScalar(escala); };
 
-  /** Retrós do monte sob o ponto da tela, se houver: devolve a cor. */
-  retrosEm(x, y) {
-    this.raio.setFromCamera(new Vector2((x / this.w) * 2 - 1, 1 - (y / this.h) * 2), this.camera);
-    for (const m of this.monte) if (m.visible && this.raio.intersectObject(m, true).length) return m.userData.cor;
-    return null;
+    // os dois retroses em uso ficam nos cantos do pano; na colcha, ao lado dela
+    this.usando.X.visible = this.usando.O.visible = classico || larga;
+    if (classico) {
+      por(this.usando.O, -3.62, 0.15, 4.0, 2.62, 0.88);
+      if (larga) por(this.usando.X, 3.95, 0.15, -3.86, -0.6, 0.88); else por(this.usando.X, 3.72, 0.15, 3.9, 0.42, 0.88);
+    } else {
+      por(this.usando.O, -4.95, 0, 3.1, 1.48, 0.88);
+      por(this.usando.X, 4.95, 0, -2.9, 1.66, 0.88);
+    }
+
+    // a prateleira da cesta: um retrós em cima de cada opção de linha
+    const vagas = larga ? this.lugares.linhas() : [];
+    this.monte.forEach((m, i) => {
+      const r = vagas[i];
+      m.visible = !!r?.width;
+      if (!m.visible) return;
+      let s = 0.5;
+      for (let k = 0; k < 2; k++) {
+        const c = this.#naMesa(r.left + r.width / 2, r.top + r.height * 0.47, chao + 0.45 * s);
+        por(m, c.x, 0, c.z, Math.PI / 2 + [0.05, -0.07, 0.03, -0.04, 0.08, -0.02][i], s);
+        s = r.height / (1.72 * this.#pixels(c));
+      }
+    });
+
+    this.tesoura.visible = larga && classico;
+    por(this.tesoura, 3.5, 0.25, 3.42, 2.3, 0.72);
+    this.dedal.visible = larga;
+    if (classico) por(this.dedal, -3.95, 0.1, -3.62, 0, 0.9); else por(this.dedal, -4.95, 0, 1.6, 0, 0.9);
+    const [a, b, c] = this.botoes;
+    for (const x of this.botoes) x.visible = larga;
+    const meio = this.lugares.pano.getBoundingClientRect();
+    const cx = meio.left + meio.width / 2;
+    [[a, cx + 86, 38], [b, cx + 148, 30], [c, cx - 96, h - 30]].forEach(([o, x, y]) => { const q = this.#naMesa(x, y); por(o, q.x, 0, q.z, x); });
+
+    // o café, no que sobra embaixo da cesta
+    const fim = this.lugares.fim.getBoundingClientRect();
+    this.caneca.visible = larga && h - fim.bottom > 96;
+    const k = 0.7;
+    const q = this.#naMesa(fim.left + 98, Math.max(h - 92, fim.bottom + 142));
+    por(this.caneca, q.x, 0, q.z, 2.5, k);
   }
 
   // -------------------------------------------------------------- enquadramento
@@ -207,7 +223,10 @@ export class Palco {
     return [(p.x + 1) / 2 * this.w, (1 - p.y) / 2 * this.h];
   }
 
-  #naMesa(x, y, altura = -ALTURA) {
+  /** Quantos pixels vale uma unidade do mundo perto de um ponto. */
+  #pixels(c) { return Math.abs(this.#naTela(c.clone().add(new Vector3(1, 0, 0)))[0] - this.#naTela(c)[0]); }
+
+  #naMesa(x, y, altura = this.#chao) {
     const d = new Vector3((x / this.w) * 2 - 1, 1 - (y / this.h) * 2, 0.5).unproject(this.camera).sub(this.camera.position).normalize();
     return this.camera.position.clone().addScaledVector(d, (altura - this.camera.position.y) / d.y);
   }
@@ -218,14 +237,13 @@ export class Palco {
     const inclina = 0.3;
     let escala = 1.6;
     for (let i = 0; i < 3; i++) {
-      const alto = -ALTURA + 0.12 * escala + Math.sin(inclina) * escala * 1.08;
+      const alto = this.#chao + 0.12 * escala + Math.sin(inclina) * escala * 1.08;
       const c = this.#naMesa(v.left + v.width / 2, v.top + v.height / 2, alto);
       g.position.copy(c);
-      const [x0] = this.#naTela(c);
-      const [x1] = this.#naTela(c.clone().add(new Vector3(1, 0, 0)));
-      escala = v.width / 2 / 1.09 / Math.abs(x1 - x0);
+      escala = v.width / 2 / 1.09 / this.#pixels(c);
     }
     g.scale.setScalar(escala);
+    janela.uVelha.value.set(g.position.x, g.position.z, escala);
     this.giroDoRetrato = -Math.PI / 2 + inclina;
     g.rotation.set(this.giroDoRetrato, 0, 0);
   }
@@ -234,6 +252,7 @@ export class Palco {
     const cantos = [[0, 0], [this.w, 0], [0, this.h], [this.w, this.h]].map(([x, y]) => this.#naMesa(x, y));
     const meio = cantos.reduce((s, c) => s.add(c), new Vector3()).multiplyScalar(0.25);
     const r = Math.min(13.5, Math.max(...cantos.map((c) => c.distanceTo(meio))) * 1.02);
+    this.tampo.position.set(meio.x, this.#chao, meio.z);
     this.sol.target.position.copy(meio);
     this.sol.position.copy(meio).addScaledVector(janela.uSol.value, 24);
     const s = this.sol.shadow.camera;
@@ -338,7 +357,7 @@ export class Palco {
 
   #descanso(marca) {
     if (this.tabuleiro === 'colcha') {
-      return marca === 'X' ? [new Vector3(4.6, -0.02, 1.1), new Vector3(0.3, 0.12, -1)] : [new Vector3(-4.6, -0.02, 0.6), new Vector3(-0.25, 0.12, -1)];
+      return marca === 'X' ? [new Vector3(4.6, -0.02, 1.3), new Vector3(0.22, 0.12, -1)] : [new Vector3(-4.5, -0.02, -0.9), new Vector3(-0.12, 0.12, -1)];
     }
     return marca === 'X'
       ? [new Vector3(3.02, -0.1, 0.62), new Vector3(0.42, 0.3, -1).normalize()]
@@ -401,7 +420,6 @@ export class Palco {
     }
     this.bastidor.visible = classico;
     if (this.colcha) this.colcha.visible = !classico;
-    this.tampo.position.y = classico ? -ALTURA : -0.13;
     for (const a of Object.values(this.agulhas)) a.naColcha = !classico;
     pano.uFranze.value = 0;
     pano.uPontos.value.forEach((p) => p.set(0, 0, 0, 0));
@@ -522,7 +540,7 @@ export class Palco {
       const de = p.u.uFrouxo.value;
       if (de === para) continue;
       const cor = new Color(this.cores[p.marca]);
-      const claro = cor.clone().lerp(new Color('#e2d6bf'), 0.5);
+      const claro = cor.clone().lerp(new Color('#e2d6bf'), 0.34);
       this.#animar(420, (t) => {
         const v = de + (para - de) * freia(t);
         p.u.uFrouxo.value = v;

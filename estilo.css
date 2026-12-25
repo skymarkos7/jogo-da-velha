@@ -15,9 +15,11 @@
   --texto: Overlock, "Trebuchet MS", "Segoe UI", sans-serif;
   --mao: "Playwrite BR", "Segoe Script", cursive;
   --borda: 14px;
-  --velha: clamp(96px, 15dvh, 176px);
-  --pano: min(100vw - 6px, 100dvh - 300px);
+  --mais: 0px; /* a terceira fita do placar, quando jogam dois */
+  --pano: min(100vw - 6px, 100dvh - 310px - var(--mais));
+  --velha: clamp(92px, 100dvh - var(--pano) * .955 - 216px - var(--mais), 45vw);
 }
+.dupla { --mais: 31px; }
 
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
@@ -30,26 +32,27 @@ button, input { font: inherit; color: inherit; }
 .em-3d #cena { opacity: 1; transition: opacity .7s; }
 .em-3d #plano { visibility: hidden; opacity: 0; transition: opacity .7s, visibility 0s .7s; }
 .plano-svg { display: block; width: 100%; height: 100%; }
-.plano-retrato { position: absolute; padding: 4.6%; border-radius: 50%; background: conic-gradient(from 40deg, #c98d4b, #8f5c28, #b67a3b, #f0c78c, #c98d4b); box-shadow: 0 0 0 1px #5e3813, 7px 10px 18px rgba(0, 0, 0, .42); }
-.plano-retrato canvas { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 1px rgba(60, 30, 5, .7); }
-#penumbra { pointer-events: none; background: linear-gradient(180deg, rgba(5, 24, 26, .5), rgba(5, 24, 26, 0) 25%, rgba(5, 24, 26, 0) 74%, rgba(5, 24, 26, .62)); }
+.plano-retrato { position: absolute; border-radius: 50%; background: conic-gradient(from 40deg, #c98d4b, #8f5c28, #b67a3b, #f0c78c, #c98d4b); box-shadow: 0 0 0 1px #5e3813, 7px 10px 18px rgba(0, 0, 0, .42); }
+.plano-retrato canvas { position: absolute; inset: 5.5%; width: 89%; height: 89%; border-radius: 50%; box-shadow: 0 0 0 1px rgba(60, 30, 5, .7); }
+/* escurece a mesa só atrás do que se lê; o retrato fica no sol */
+#penumbra { --p: rgba(5, 24, 26, .58); pointer-events: none; background: linear-gradient(180deg, var(--p), transparent 11%), radial-gradient(74vw 22dvh at 92% 25dvh, var(--p), transparent), linear-gradient(0deg, rgba(5, 24, 26, .8) 6%, transparent 24%); }
 
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------------------------------------------------------------- celular em pé (base) */
 main {
-  position: relative; height: 100dvh; display: grid; align-content: space-between; justify-content: center; column-gap: 14px;
-  grid-template: "velha titulo" auto "velha fala" 1fr "pano pano" auto "placar placar" auto "botoes botoes" auto / var(--velha) minmax(0, 1fr);
-  padding: max(10px, env(safe-area-inset-top)) var(--borda) max(12px, env(safe-area-inset-bottom));
+  position: relative; height: 100dvh; display: grid; column-gap: 14px; row-gap: 8px;
+  grid-template: "titulo titulo" auto "velha fala" minmax(0, 1fr) "pano pano" auto "placar placar" auto "botoes botoes" auto / var(--velha) minmax(0, 1fr);
+  padding: max(8px, env(safe-area-inset-top)) var(--borda) max(12px, env(safe-area-inset-bottom));
 }
 h1 {
-  grid-area: titulo; font: 400 clamp(21px, 6.4vw, 34px)/1.5 var(--mao); white-space: nowrap; margin-top: -2px;
+  grid-area: titulo; justify-self: start; width: max-content; padding: 0 .3em .05em .04em; margin-left: -.04em; font: 400 clamp(25px, 7.6vw, 44px)/1.42 var(--mao); white-space: nowrap;
   /* o título é um cordão deitado na mesa: tem fio torcido e sombra */
   background: repeating-linear-gradient(118deg, #fff6e2 0 2px, #e2cfa6 2px 3.4px); -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 1px 0 rgba(94, 70, 28, .9)) drop-shadow(2px 4px 3px rgba(0, 0, 0, .5));
 }
 #lugar-velha { grid-area: velha; width: var(--velha); height: var(--velha); align-self: center; }
-#fala { grid-area: fala; font: 400 clamp(15.5px, 4.3vw, 22px)/1.62 var(--mao); align-self: start; min-height: 4.86em; text-wrap: balance; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); }
+#fala { grid-area: fala; align-self: center; font: 400 clamp(15px, 4.5vw, 23px)/1.6 var(--mao); text-wrap: balance; text-shadow: 0 1px 2px rgba(0, 0, 0, .7), 0 0 14px rgba(4, 24, 26, .5); }
 #fala.nova { animation: fala .32s ease-out; }
 @keyframes fala { from { opacity: 0; transform: translateX(-8px); } }
 
@@ -58,7 +61,7 @@ h1 {
 #casas button[aria-disabled="true"] { cursor: default; }
 #casas button:focus-visible { outline: 3px dashed #0c3a3d; outline-offset: -7px; box-shadow: 0 0 0 3px rgba(255, 250, 235, .85) inset; }
 .colcha #casas button:focus-visible { outline-width: 2px; outline-offset: -2px; box-shadow: 0 0 0 2px #fffaeb inset; }
-#outra, #afastar { position: absolute; left: 50%; bottom: 3%; translate: -50% 0; z-index: 2; white-space: nowrap; }
+#outra, #afastar { position: absolute; left: 50%; bottom: 2%; translate: -50% 0; z-index: 2; white-space: nowrap; }
 #outra { animation: chega .35s cubic-bezier(.2, .8, .3, 1); }
 #afastar { bottom: -8px; }
 @keyframes chega { from { opacity: 0; transform: translateY(18px); } }
@@ -86,27 +89,31 @@ h1 {
 .etiqueta:disabled { opacity: .45; cursor: default; filter: none; }
 .etiqueta:focus-visible, #cesta input:focus-visible + span, #cesta input[type="text"]:focus-visible { outline: 3px dashed var(--fita); outline-offset: 4px; }
 .botoes { grid-area: botoes; display: flex; gap: 10px; }
-.botoes .etiqueta { flex: 1 1 auto; padding-inline: 20px; }
+.botoes .etiqueta { flex: 1 1 auto; padding-inline: 20px; white-space: nowrap; }
+@media (max-width: 380px) { .botoes { gap: 8px; } .botoes .etiqueta { padding-inline: 10px; } .botoes .forte { padding-inline: 20px; } .botoes .etiqueta:not(.forte)::before, .botoes .etiqueta:not(.forte)::after { display: none; } }
 
 /* ---------------------------------------------------------------- placar: uma fita métrica por nome, um centímetro por ponto */
-.placar { grid-area: placar; --cm: 22px; }
+.placar { grid-area: placar; }
 #fitas { list-style: none; padding: 0; display: grid; gap: 5px; }
-.fita { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; height: 26px; }
-.fita .nome { display: flex; align-items: center; gap: 7px; font-weight: 700; white-space: nowrap; overflow: hidden; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
-.fita .nome svg { flex: none; width: 21px; height: 21px; }
-.fita .nome b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.fita { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; height: 26px; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); }
+.nome { display: flex; align-items: center; gap: 7px; white-space: nowrap; overflow: hidden; }
+.nome svg { flex: none; width: 21px; height: 21px; }
+.nome b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
 .metro { display: flex; align-items: center; min-width: 0; }
-.metro ol { display: flex; list-style: none; padding: 0; height: 23px; background: var(--fita); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -2px 0 rgba(120, 80, 0, .25), 2px 4px 5px rgba(0, 0, 0, .35); }
-.metro li {
-  width: var(--cm); height: 100%; text-align: right; padding: 7px 3px 0 0; font: 700 12px/1 var(--texto); color: #3a2a08;
-  background: repeating-linear-gradient(90deg, #3a2a08 0 1px, transparent 1px calc(var(--cm) / 5)) 0 0 / 100% 5px no-repeat, linear-gradient(90deg, transparent calc(100% - 1px), #3a2a08 0) 0 0 / 100% 10px no-repeat;
+.tira {
+  position: relative; flex: none; width: calc(var(--n) * var(--cm)); height: 23px; color: #3a2a08; font: 700 12px/1 var(--texto); text-shadow: none;
+  background:
+    linear-gradient(90deg, transparent calc(100% - 1px), #3a2a08 0) 0 0 / var(--traco) 8px repeat-x,
+    linear-gradient(180deg, rgba(255, 255, 255, .5) 1px, transparent 1px, transparent calc(100% - 2px), rgba(120, 80, 0, .3) 0), var(--fita);
+  box-shadow: 2px 4px 5px rgba(0, 0, 0, .35);
 }
+.tira b { position: absolute; bottom: 3px; translate: -100% 0; padding-right: 3px; }
 .metro i { flex: none; width: 9px; height: 25px; border-radius: 1px 2px 2px 1px; background: linear-gradient(180deg, #f5f7f7, #9aa5a8 45%, #dfe5e6 60%, #7d898c); box-shadow: 2px 4px 5px rgba(0, 0, 0, .35); }
-.metro strong { margin-left: 9px; font: 900 20px/1 var(--texto); font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
-.metro small { margin-left: 8px; font-size: 15px; white-space: nowrap; opacity: .92; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
-.fita.ganhou .metro li:last-child { animation: puxa .5s cubic-bezier(.2, .8, .3, 1); }
-.fita.ganhou .metro strong { animation: marca .5s .1s cubic-bezier(.2, .8, .3, 1) backwards; }
-@keyframes puxa { from { width: 0; padding-right: 0; color: transparent; } }
+.metro strong { margin-left: 9px; font: 900 20px/1 var(--texto); font-variant-numeric: tabular-nums; }
+.metro small { margin-left: 8px; font-size: 15px; white-space: nowrap; }
+.ganhou .tira { animation: puxa .6s cubic-bezier(.2, .8, .3, 1); }
+.ganhou .metro strong { animation: marca .5s .1s cubic-bezier(.2, .8, .3, 1) backwards; }
+@keyframes puxa { from { width: calc((var(--n) - 1) * var(--cm)); } }
 @keyframes marca { from { transform: translateX(-10px); opacity: 0; } }
 
 /* ---------------------------------------------------------------- cesta */
@@ -130,72 +137,82 @@ h1 {
 #cesta input[type="radio"], #cesta input[type="checkbox"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 #cesta label > span { font-size: 20px; padding: 3px 0 7px; background: 0 100% / 0 3px no-repeat repeating-linear-gradient(90deg, var(--mostarda) 0 9px, transparent 9px 13px); transition: background-size .28s ease-out; }
 #cesta label:hover > span { color: #fff; background-size: 34% 3px; }
-#cesta input:checked + span { font-weight: 900; background-size: 100% 3px; }
+#cesta label > input:checked + span { font-weight: 900; background-size: 100% 3px; }
+#fim-da-cesta { display: flex; align-items: center; gap: 24px; }
+#fim-da-cesta a { display: flex; align-items: center; min-height: 44px; font-size: 16px; color: inherit; text-underline-offset: 4px; }
+#fim-da-cesta a:focus-visible { outline: 3px dashed var(--fita); outline-offset: 4px; }
 .som input:not(:checked) + span { text-decoration: line-through; text-decoration-thickness: 2px; }
 .nome-de { gap: 10px; width: 100% !important; }
 .nome-de > span { background: none !important; font-weight: 900; }
 .nome-de input { width: 100%; min-width: 0; height: 40px; padding: 0 2px; border: 0; border-bottom: 2px dashed rgba(248, 239, 220, .6); background: none; border-radius: 0; }
 .nome-de input::placeholder { color: rgba(248, 239, 220, .72); }
-/* cada cor é um retrós visto de lado */
-#linhas { display: flex; flex-wrap: wrap; gap: 8px 12px; padding-top: 6px; }
-#cesta .retros { min-height: 0; width: 44px; height: 50px; }
-#cesta .retros > span {
-  display: block; width: 32px; height: 40px; margin: auto; padding: 0; border-radius: 3px;
+/* cada cor é um retrós; com a cesta aberta ao lado, quem aparece é o retrós em 3D (js/cena/palco.js) */
+#linhas { display: grid; grid-template-columns: repeat(auto-fill, 48px); gap: 4px 8px; padding-top: 4px; }
+#cesta .retros { width: 48px; height: 62px; display: block; }
+.retros i {
+  position: absolute; inset: 4px 8px 8px; border-radius: 3px;
   background:
     linear-gradient(90deg, rgba(0, 0, 0, .34), rgba(255, 255, 255, .3) 34%, rgba(0, 0, 0, .06) 62%, rgba(0, 0, 0, .42)),
     linear-gradient(#e2b374, #b17a3c) 0 0 / 100% 7px no-repeat, linear-gradient(#e2b374, #9c6730) 0 100% / 100% 7px no-repeat,
-    linear-gradient(90deg, transparent 4px, transparent 28px, transparent) , repeating-linear-gradient(2deg, var(--cor) 0 2px, color-mix(in srgb, var(--cor), #000 28%) 2px 3px);
-  box-shadow: 3px 5px 6px rgba(0, 0, 0, .4); transition: transform .2s cubic-bezier(.2, .8, .3, 1);
+    repeating-linear-gradient(2deg, var(--cor) 0 2px, color-mix(in srgb, var(--cor), #000 28%) 2px 3px);
+  box-shadow: 3px 5px 6px rgba(0, 0, 0, .4);
 }
-#cesta .retros:hover > span, #cesta .retros input:checked + span { background-size: auto; }
-#cesta .retros input:checked + span { transform: translateY(-7px); }
-#cesta .retros::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -1px; height: 3px; background: repeating-linear-gradient(90deg, var(--mostarda) 0 8px, transparent 8px 12px); opacity: 0; }
-#cesta .retros:has(input:checked)::after { opacity: 1; }
+.retros::after { content: ""; position: absolute; left: 7px; right: 7px; bottom: 0; height: 3px; background: repeating-linear-gradient(90deg, var(--mostarda) 0 8px, transparent 8px 12px); opacity: 0; }
+.retros:hover::after { opacity: .5; }
+.retros:has(input:checked)::after { opacity: 1; }
+#cesta input:focus-visible + i { outline: 3px dashed var(--fita); outline-offset: 3px; }
 
-/* ---------------------------------------------------------------- telas maiores em pé */
+/* ---------------------------------------------------------------- tablet em pé */
 @media (min-width: 600px) and (max-aspect-ratio: 1/1) {
-  :root { --borda: 36px; --pano: min(100vw - 40px, 100dvh - 400px); --velha: clamp(150px, 17dvh, 210px); }
+  :root { --borda: 36px; --pano: min(100vw - 40px, 100dvh - 420px - var(--mais)); --velha: clamp(150px, 100dvh - var(--pano) * .955 - 250px - var(--mais), 34vw); }
   .fita { grid-template-columns: 120px minmax(0, 1fr); height: 32px; }
-  main { column-gap: 26px; }
+  main { column-gap: 30px; row-gap: 14px; }
+  #fala { font-size: 25px; }
 }
 
-/* ---------------------------------------------------------------- deitado: bastidor à direita, conversa à esquerda */
+/* ---------------------------------------------------------------- deitado: conversa à esquerda, bastidor à direita */
 @media (min-aspect-ratio: 1/1) {
-  :root { --borda: 20px; --velha: clamp(84px, 26dvh, 240px); --pano: min(100dvh * .99, 100vw * .56); }
+  :root { --borda: 20px; --col: clamp(250px, 32vw, 330px); --velha: clamp(80px, 28dvh, 250px); --pano: min(100dvh, .8466 * (100vw - var(--col) - 2 * var(--borda) - 14px)); }
   main {
-    grid-template: "titulo pano" auto "velha pano" auto "fala pano" minmax(0, 1fr) "botoes pano" auto "placar pano" auto / clamp(250px, 32vw, 330px) minmax(0, 1fr);
-    align-content: stretch; row-gap: clamp(3px, 1.2dvh, 12px); justify-content: stretch;
+    grid-template: "titulo pano" auto "velha pano" auto "fala pano" minmax(0, 1fr) "botoes pano" auto "placar pano" auto / var(--col) minmax(0, 1fr);
+    row-gap: clamp(3px, 1.2dvh, 12px);
   }
-  h1 { font-size: clamp(20px, 5dvh, 44px); }
+  h1 { font-size: clamp(20px, 5dvh, 42px); }
   #lugar-pano { align-self: center; }
-  #lugar-velha { align-self: start; }
-  #fala { font-size: clamp(14px, 2.7dvh, 22px); min-height: 0; max-width: 300px; }
-  .botoes { flex-wrap: wrap; max-width: 330px; }
+  #fala { align-self: start; font-size: clamp(14px, 2.7dvh, 22px); }
+  .botoes { flex-wrap: wrap; }
   .botoes .etiqueta { min-height: 44px; }
   #cesta { inset: 0 0 0 auto; width: min(400px, 90vw); max-height: none; transform: translateX(105%); border-top: 0; border-left: 13px solid; border-image: repeating-linear-gradient(25deg, #d8a656 0 7px, #a87530 7px 10px, #e7bd72 10px 17px, #8d5f24 17px 20px) 13; align-content: start; }
-  #penumbra { background: linear-gradient(90deg, rgba(5, 24, 26, .6), rgba(5, 24, 26, .3) 22%, rgba(5, 24, 26, 0) 34%, rgba(5, 24, 26, 0) 76%, rgba(5, 24, 26, .42)); }
+  #penumbra { background: radial-gradient(30vw 16dvh at 13vw 0, var(--p), transparent), radial-gradient(24vw 20dvh at 11vw 53dvh, var(--p), transparent), radial-gradient(32vw 30dvh at 9vw 100dvh, rgba(5, 24, 26, .8), transparent); }
 }
 
 /* ---------------------------------------------------------------- mesa inteira: a cesta fica aberta ao lado */
-@media (min-aspect-ratio: 1/1) and (min-width: 1100px) and (min-height: 600px) {
-  :root { --borda: clamp(28px, 3vw, 56px); --velha: clamp(170px, 27dvh, 300px); --pano: min(100dvh * .93, 100vw * .53); }
-  main {
-    grid-template: "titulo pano cesta" auto "velha pano cesta" auto "fala pano cesta" minmax(0, 1fr) "botoes pano cesta" auto "placar pano cesta" auto / 300px minmax(0, 1fr) 172px;
-    column-gap: 10px; row-gap: clamp(8px, 1.7dvh, 18px); padding-block: clamp(18px, 3.4dvh, 40px);
+@media (min-aspect-ratio: 1/1) and (min-width: 1200px) and (min-height: 600px) {
+  :root {
+    --borda: clamp(28px, 3vw, 56px); --col: clamp(290px, 19vw, 360px); --lado: clamp(182px, 12vw, 220px); --velha: clamp(170px, 31dvh, 330px);
+    --pano: min(93dvh, .8466 * (100vw - var(--col) - var(--lado) - 2 * var(--borda) - 20px));
   }
-  h1 { font-size: clamp(30px, 4.8dvh, 44px); }
-  #fala { font-size: clamp(18px, 2.5dvh, 23px); max-width: 290px; }
+  main {
+    grid-template: "titulo pano cesta" auto "velha pano cesta" auto "fala pano cesta" minmax(0, 1fr) "botoes pano cesta" auto "placar pano cesta" auto / var(--col) minmax(0, 1fr) var(--lado);
+    column-gap: 10px; row-gap: clamp(8px, 1.6dvh, 18px); padding-block: clamp(16px, 3dvh, 40px);
+  }
+  h1 { font-size: clamp(32px, 2.85vw, 50px); }
+  #fala { font-size: clamp(18px, 2.6dvh, 25px); max-width: 300px; padding-top: 4px; }
   #abrir-cesta, #fechar-cesta { display: none; }
-  .placar { --cm: 24px; }
-  .fita { height: 34px; grid-template-columns: 96px minmax(0, 1fr); }
-  .metro ol { height: 27px; } .metro i { height: 29px; } .metro li { padding-top: 9px; font-size: 13px; }
-  #cesta { position: static; grid-area: cesta; display: flex; flex-direction: column; gap: clamp(12px, 2.2dvh, 24px); width: auto; padding: 0; background: none; border: 0; box-shadow: none; transform: none; visibility: visible; overflow: visible; transition: none; }
-  #cesta label { min-height: 34px; }
-  #cesta label > span { text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+  .botoes { flex-wrap: nowrap; }
+  .botoes .etiqueta { flex: none; padding-inline: 28px; }
+  .fita { height: 32px; grid-template-columns: 84px minmax(0, 1fr); }
+  .tira { height: 27px; font-size: 13px; } .metro i { height: 29px; }
+  #cesta { position: static; grid-area: cesta; display: flex; flex-direction: column; gap: clamp(10px, 2.1dvh, 26px); width: auto; padding: 0; background: none; border: 0; box-shadow: none; transform: none; visibility: visible; overflow: visible; transition: none; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); }
+  #cesta label { min-height: clamp(31px, 4dvh, 40px); }
+  #cesta label > span { font-size: 19px; padding-block: 2px 6px; }
   #f-jogo { display: block; }
-  #dica { min-height: 5.4em; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
-  #cesta legend { text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
-  #cesta .som { order: 0; }
+  #dica { min-height: 0; }
+  #fim-da-cesta { gap: 18px; }
+  #linhas { grid-template-columns: repeat(3, 58px); gap: 2px 3px; }
+  #cesta .retros { width: 58px; height: 76px; }
+  .em-3d .retros i { background: none; box-shadow: none; }
+  #penumbra { background: linear-gradient(270deg, rgba(5, 24, 26, .42), rgba(5, 24, 26, .34) 14%, transparent 21%), radial-gradient(26vw 14dvh at 12vw 0, var(--p), transparent), radial-gradient(20vw 15dvh at 11vw 50dvh, var(--p), transparent), radial-gradient(26vw 26dvh at 10vw 100dvh, rgba(5, 24, 26, .75), transparent); }
 }
 
 .sem-script { position: fixed; inset: 0; z-index: 9; background: var(--mesa); }

@@ -122,7 +122,7 @@ export function linhoNoBastidor(linho) {
 
 // ---------------------------------------------------------------- sobra do pano sobre a mesa
 
-const MEIO_PANO = 5.18;
+const MEIO_PANO = 4.56;
 const GIRO_DO_PANO = 0.13;
 
 /** Distância do centro até a beira do pano (quadrado de cantos macios, um pouco torto). */
