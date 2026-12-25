@@ -198,6 +198,35 @@ export const FALAS = {
     'Três em fila para {nome}.',
     'Deu {nome}. O pano que o diga.',
   ],
+  semfimComeca: [
+    'Aqui cada um só tem três pontos. O quarto solta o primeiro.',
+    'Pano sem fim: ponto novo entra, ponto antigo sai.',
+  ],
+  soltou: [
+    'Olhe o ponto antigo se soltando.',
+    'Soltou um. A linha não dá para tudo.',
+    'Repare em qual está bambo antes de furar.',
+  ],
+  colchaComeca: [
+    'Nove retalhos. Onde você borda é para onde eu vou.',
+    'Colcha é para quem tem paciência. Tem?',
+  ],
+  colchaVez: [
+    'Você me mandou para cá. Obrigada.',
+    'Agora é você que vai para onde eu mandar.',
+    'Pense em para onde está me mandando.',
+    'Retalho por retalho a gente chega lá.',
+  ],
+  retalhoSeu: [
+    'Esse retalho é seu. Por enquanto, só esse.',
+    'Retalho fechado. Você leva jeito.',
+  ],
+  retalhoMeu: [
+    'Esse retalho já é meu.',
+    'Mais um para a minha colcha.',
+  ],
+  retalhoDeNinguem: ['Deu velha nesse retalho. Fica de enfeite.'],
+  escolhaLivre: ['Esse já está fechado. Escolha o retalho que quiser.'],
   duplaVelha: [
     'Vocês brigam e o ponto é meu.',
     'Dois jogando, e quem ganha é a terceira.',
