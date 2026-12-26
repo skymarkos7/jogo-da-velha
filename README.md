@@ -1,13 +1,12 @@
-## weekend fun
+# Jogo da Velha
 
-play on: https://jogo.skymarkos7.com/velha
+Um jogo da velha bordado, contra a própria Velha. Cada jogada é um ponto dado na hora num pano preso em bastidor: o X é ponto-cruz, o O é ponto corrente. Três em fila ganha. Empatou, deu velha, e o ponto é dela.
 
-<img src="img/capa.jpg" alt="O bastidor com a partida bordada em vermelho e azul, e o retrato da Velha em ponto-cruz" />
+**Jogar: [velha.marcos7.dev](https://velha.marcos7.dev)**
 
-Jogo da velha bordado. Cada jogada é um ponto dado na hora num pano preso em bastidor, contra a própria Velha.
-X é ponto-cruz, O é ponto corrente. Três em fila ganha. Empatou, deu velha, e o ponto é dela.
+[![Uma partida inteira: a agulha borda cada X em vermelho, a Velha responde em azul, o pano enche e ela dá risada](docs/jogando.gif)](https://velha.marcos7.dev)
 
-### O que dá para fazer
+## O que dá para fazer
 
 - **Clássico**, contra a Velha ou entre duas pessoas no mesmo aparelho. Ela joga cochilando, atenta ou de óculos. De óculos ela nunca perde: os testes percorrem todas as partidas possíveis.
 - **Sem fim**: cada um só tem três pontos no pano. O quarto solta o mais antigo, então não existe empate.
@@ -16,7 +15,7 @@ X é ponto-cruz, O é ponto corrente. Três em fila ganha. Empatou, deu velha, e
 - Teclado: setas andam, Enter borda, 1 a 9 vão direto na casa, Ctrl+Z desfaz.
 - Sem WebGL, o mesmo jogo aparece bordado em SVG. Com "reduzir movimento" ligado, nada se mexe sozinho. `?plano` no endereço abre direto o SVG.
 
-### Rodar
+## Rodar
 
 Não tem build nem dependência para instalar. Basta servir a pasta:
 
@@ -30,7 +29,7 @@ E os testes das regras e da cabeça da Velha (Node 20 ou mais novo):
 node --test testes/*.test.js
 ```
 
-### Onde está cada coisa
+## Onde está cada coisa
 
 | Pasta | O que tem |
 | --- | --- |
@@ -41,15 +40,12 @@ node --test testes/*.test.js
 | `js/principal.js` | junta tudo |
 | `vendor`, `ferramentas` | o pedaço do three.js que o jogo usa e como refazer o recorte |
 
-### Próximos passos
+## Como era
 
-- Jogo dos botões (três peças que andam no pano)
-- Partida por carta: cada jogada viaja num link
-- Problema do dia e mostruário dos panos terminados
-- Funcionar sem internet
+A primeira versão foi feita num fim de semana de junho de 2024. O README dela dizia só "weekend fun".
 
-### Como era
+<img src="playing.gif" width="520" alt="A primeira versão do jogo">
 
-<img src="playing.gif" alt="A primeira versão do jogo" />
+## Licenças
 
-Bibliotecas e letras: [three.js](https://threejs.org) (MIT), Overlock e Playwrite BR (SIL Open Font License). As licenças estão em `vendor` e `fontes`.
+[three.js](https://threejs.org), sob licença MIT. As letras Overlock e Playwrite BR, sob a SIL Open Font License. Os textos estão em `vendor` e `fontes`.
